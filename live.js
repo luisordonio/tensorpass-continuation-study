@@ -1,0 +1,22 @@
+const form = document.querySelector('#configure');
+const status = document.querySelector('#live-status');
+const mount = document.querySelector('#live-chat');
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const key = document.querySelector('#site-key').value.trim();
+  if (!key.startsWith('tpk_')) return;
+  form.querySelector('button').disabled = true;
+  status.textContent = 'Loading the published AI Connect package…';
+  const chat = document.createElement('aiconnect-chat');
+  chat.setAttribute('variant','inline');
+  chat.setAttribute('site-key',key);
+  chat.setAttribute('system','You are a guide for AI Connect. Answer questions about its general purpose. Do not invent pricing, availability, or security details; refer visitors to tensorpass.app/docs for specifics.');
+  chat.setAttribute('suggestions',JSON.stringify(['What is AI Connect?','How do I connect my AI?']));
+  mount.append(chat);
+  const script = document.createElement('script');
+  script.src = 'https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1.26/dist/aiconnect-elements.js';
+  script.dataset.siteKey = key;
+  script.onload = () => {status.textContent = 'AI Connect loaded. Follow the SDK’s connection and sign-in instructions.';};
+  script.onerror = () => {status.textContent = 'Could not load the SDK. Check your Internet connection and try again.';script.remove();chat.remove();form.querySelector('button').disabled=false;};
+  document.head.append(script);
+});
